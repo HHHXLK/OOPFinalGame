@@ -14,6 +14,10 @@ Player player;
 // A list that stores all platforms in the game
 ArrayList<Platform> platforms;
 
+// keys for continuous movement
+boolean leftHeld = false;
+boolean rightHeld = false;
+
 
 void setup() {
   size(400, 600);
@@ -76,6 +80,14 @@ void draw() {
 
 // Basic update logic for the PLAY state.
 void updateGame() {
+  // horizontal movement when keys are held
+  if (leftHeld) {
+    player.moveLeft();
+  }
+  if (rightHeld) {
+    player.moveRight();
+  }
+  
   // update player position and gravity
   player.update();
   
@@ -88,8 +100,8 @@ void updateGame() {
       player.landOn(p); 
     }
   }
-
 }
+
 
 
 // Draw everything during PLAY
@@ -130,15 +142,15 @@ void keyPressed() {
 
   if (gameState == STATE_PLAY) {
 
-    // move player left and right
+    // mark keys as held for continuous movement
     if (keyCode == LEFT) {
-      player.moveLeft();
-    }
+      leftHeld = true;
+    } 
     else if (keyCode == RIGHT) {
-      player.moveRight();
+      rightHeld = true;
     }
 
-    // temporary jump (real jump comes later)
+    // jump when space or up is pressed
     if (key == ' ' || keyCode == UP) {
       player.jump();
     }
@@ -151,6 +163,18 @@ void keyPressed() {
     }
   }
 }
+
+// when the key is released, stop moving in that direction
+void keyReleased() {
+  if (keyCode == LEFT) {
+    leftHeld = false;  // no longer holding left key
+  } 
+  else if (keyCode == RIGHT) {
+    rightHeld = false;  // no longer holding right key
+  }
+}
+
+
 
 
 // Player class

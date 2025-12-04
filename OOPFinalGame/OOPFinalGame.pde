@@ -138,6 +138,34 @@ void updateGame() {
       player.landOn(p); 
     }
   }
+  // remove platforms that are far below the screen
+  for (int i = platforms.size() - 1; i >= 0; i--) {
+    Platform p = platforms.get(i);
+    // if the top of the platform is well below the bottom of the screen
+    if (p.y - p.h / 2.0 > height + 60) {
+      platforms.remove(i);
+    }
+  }
+
+  // add new platforms above the highest one to keep enough platforms
+  int targetCount = 10;  // how many platforms we want to keep in the world
+
+  while (platforms.size() < targetCount) {
+    // find the current highest platform (smallest y)
+    float highestY = height;
+    for (Platform p : platforms) {
+      if (p.y < highestY) {
+        highestY = p.y;
+      }
+    }
+
+    // place a new platform above the highest one
+    float gapY = 80;  // vertical gap between platforms
+    float newY = highestY - gapY;
+
+    float newX = random(60, width - 60);  // random horizontal position
+    platforms.add(new Platform(newX, newY));
+  }
 }
 
 

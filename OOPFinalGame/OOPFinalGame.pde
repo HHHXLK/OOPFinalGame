@@ -76,10 +76,17 @@ void draw() {
 
 // Basic update logic for the PLAY state.
 void updateGame() {
+  // update player position and gravity
   player.update();
-
+  
+  // update all platforms, and check landing
   for (Platform p : platforms) {
     p.update();
+    
+    // check if player lands on this platform
+    if (player.isFalling() && player.isLandingOn(p)) {
+      player.landOn(p); 
+    }
   }
 
 }
@@ -157,6 +164,9 @@ class Player {
   float size = 40;
   float gravity = 0.5;  // gravity pulls the player downward each frame
   float jumpPower = -10; // a negative value means moving upward in Processing
+  
+  // is the player standing on a platform?
+  boolean onGround = false;
 
   Player(float x, float y) {
     pos = new PVector(x, y);
@@ -164,6 +174,8 @@ class Player {
   }
 
   void update() {
+    // every frame we start by assuming the player is NOT on the ground
+    onGround = false;
     // apply gravity each frame
     vel.y += gravity;
     // move player vertically using velocity
@@ -177,6 +189,46 @@ class Player {
     // keep the player inside the screen horizontally
     pos.x = constrain(pos.x, size/2, width - size/2);
   }
+  
+  // called from updateGame() to place the player on top of a platform
+  void landOn(Platform p) {
+    float top = p.y - p.h / 2.0;
+
+    // place the player so that the bottom of the square touches the platform top
+    pos.y = top - size / 2.0;
+
+    // stop falling and mark as on the ground
+    vel.y = 0;
+    onGround = true;
+  }
+
+  
+  // is the player moving downward?
+  boolean isFalling() {
+    return vel.y > 0;
+  }
+
+
+  // check if the player should land on this platform
+  boolean isLandingOn(Platform p) {
+    // horizontal overlap: player x inside the platform width
+    float halfPW = p.w / 2.0;
+    boolean withinX = pos.x > p.x - halfPW && pos.x < p.x + halfPW;
+
+    // platform top edge (because rectMode(CENTER))
+    float top = p.y - p.h / 2.0;
+
+    // player bottom edge: this frame and previous frame
+    float bottom = pos.y + size/2;
+    float bottomPrev = pos.y - vel.y + size/2;
+
+    // player was above the platform top, now passed or touched it, and is falling
+    boolean crossingY = (bottomPrev <= top) && (bottom >= top) && (vel.y >= 0);
+
+    // only land when both X and Y conditions are true
+    return withinX && crossingY;
+  }
+
 
   void moveLeft() {
     pos.x -= 5;
@@ -186,9 +238,11 @@ class Player {
     pos.x += 5;
   }
 
+// jump only when standing on ground
   void jump() {
-    vel.y = jumpPower;  
-    // give the player an instant upward push
+    if (onGround) {
+      vel.y = jumpPower;
+    }
   }
 
   void display() {

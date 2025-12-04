@@ -91,8 +91,25 @@ void updateGame() {
   // update player position and gravity
   player.update();
   
+  // world shift
+  // If the player goes above 1/3 of the screen and is moving up,
+  // keep the player at that height and move all platforms down.
+  float cameraThreshold = height / 3.0;
+  float cameraShift = 0;
+
+  if (player.pos.y < cameraThreshold && player.vel.y < 0) {
+    // how much need to move the world down
+    cameraShift = cameraThreshold - player.pos.y;
+
+    // keep the player at the threshold so looks like the camera moves up
+    player.pos.y = cameraThreshold;
+  }
+  
   // update all platforms, and check landing
   for (Platform p : platforms) {
+    // move platforms down when the camera shifts
+    p.y += cameraShift;
+    
     p.update();
     
     // check if player lands on this platform

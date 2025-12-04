@@ -236,8 +236,6 @@ class Player {
   }
 
   void update() {
-    // every frame we start by assuming the player is NOT on the ground
-    onGround = false;
     // apply gravity each frame
     vel.y += gravity;
     // move player vertically using velocity
@@ -304,6 +302,7 @@ class Player {
   void jump() {
     if (onGround) {
       vel.y = jumpPower;
+      onGround = false;   // once we jump, we are not on the ground anymore
     }
   }
 

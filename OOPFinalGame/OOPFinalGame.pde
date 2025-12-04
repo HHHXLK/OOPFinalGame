@@ -151,13 +151,29 @@ class Player {
 
   // only store position for now
   PVector pos;
+  PVector vel;
+  // velocity controls how the player moves every frame
+  // vel.y changes because of gravity and jumping
   float size = 40;
+  float gravity = 0.5;  // gravity pulls the player downward each frame
+  float jumpPower = -10; // a negative value means moving upward in Processing
 
   Player(float x, float y) {
     pos = new PVector(x, y);
+    vel = new PVector(0, 0);
   }
 
   void update() {
+    // apply gravity each frame
+    vel.y += gravity;
+    // move player vertically using velocity
+    pos.y += vel.y;
+    // prevent going off-screen (bottom)
+    if (pos.y > height + size) {
+      // if player falls too far = lose
+      gameState = STATE_LOSE;
+    }
+
     // keep the player inside the screen horizontally
     pos.x = constrain(pos.x, size/2, width - size/2);
   }
@@ -170,9 +186,9 @@ class Player {
     pos.x += 5;
   }
 
-  // simple "fake jump" to test input
   void jump() {
-    pos.y -= 40;
+    vel.y = jumpPower;  
+    // give the player an instant upward push
   }
 
   void display() {

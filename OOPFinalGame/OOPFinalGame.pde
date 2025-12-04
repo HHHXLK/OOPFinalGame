@@ -11,6 +11,15 @@ int gameState = STATE_PLAY;
 // One player object
 Player player;
 
+// images for different player characters
+PImage[] playerSprites;
+int currentSpriteIndex = 0;
+
+// each sprite's vertical offset, so feet sit on the platform
+float[] spriteYOffset = { 0, 9, 10 };  
+// index 0 = green, 1 = yellow, 2 = blue
+
+
 // A list that stores all platforms in the game
 ArrayList<Platform> platforms;
 
@@ -29,6 +38,18 @@ void setup() {
   size(400, 600);
   textAlign(CENTER, CENTER);
   rectMode(CENTER);
+  imageMode(CENTER);   // so images are drawn from the middle
+  
+  // load player images
+  playerSprites = new PImage[3];
+  playerSprites[0] = loadImage("monster_green.png");
+  playerSprites[1] = loadImage("monster_yellow.png");
+  playerSprites[2] = loadImage("monster_blue.png");
+
+  // resize them so they are close to the player size
+  for (int i = 0; i < playerSprites.length; i++) {
+    playerSprites[i].resize(200, 0);  // 60 px tall, keep aspect ratio
+  }
 
   initGame();   // set up everything for a new run
 }
@@ -41,6 +62,10 @@ void initGame() {
   // reset world scrolling and progress
   worldSpeed = 1.0;
   progress = 0;
+  
+  // randomly pick one character sprite for this run
+  currentSpriteIndex = int(random(playerSprites.length));
+
 
   // create the player near the bottom
   player = new Player(width/2, height - 120);
@@ -251,12 +276,16 @@ class Player {
   PVector vel;
   // velocity controls how the player moves every frame
   // vel.y changes because of gravity and jumping
-  float size = 40;
+  float size = 60;
   float gravity = 0.5;  // gravity pulls the player downward each frame
   float jumpPower = -10; // a negative value means moving upward in Processing
   
   // is the player standing on a platform?
   boolean onGround = false;
+  
+  // which way the character is facing
+  boolean facingRight = true;
+
 
   Player(float x, float y) {
     pos = new PVector(x, y);
@@ -320,11 +349,14 @@ class Player {
 
   void moveLeft() {
     pos.x -= 5;
+    facingRight = false;   // now the player is facing left
   }
 
   void moveRight() {
     pos.x += 5;
+    facingRight = true;    // now the player is facing right
   }
+
 
 // jump only when standing on ground
   void jump() {
@@ -334,11 +366,26 @@ class Player {
     }
   }
 
-  void display() {
-    fill(0);
-    rect(pos.x, pos.y, size, size);
+ void display() {
+   // draw the selected sprite, flip it when facing left
+    pushMatrix();
+    translate(pos.x, pos.y);
+
+    if (!facingRight) {
+      // flip horizontally around the center
+      scale(-1, 1);
+    }
+
+    // choose offset based on which sprite we are using
+    float yOffset = spriteYOffset[currentSpriteIndex];
+
+    // lift (or lower) the image a bit so the feet sit on the platform
+    image(playerSprites[currentSpriteIndex], 0, -yOffset);
+
+    popMatrix();
   }
 }
+
 
 
 // Platform class

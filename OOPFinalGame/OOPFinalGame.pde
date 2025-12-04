@@ -18,6 +18,12 @@ ArrayList<Platform> platforms;
 boolean leftHeld = false;
 boolean rightHeld = false;
 
+// world scrolling and win progress
+float worldSpeed = 1.0;      // base falling speed for platforms
+float progress = 0;          // how far the player has climbed
+float WIN_DISTANCE = 3000;   // distance needed to win (you can tweak this)
+
+
 
 void setup() {
   size(400, 600);
@@ -31,6 +37,10 @@ void setup() {
 // I call this at the start, and also when restarting after win or lose.
 void initGame() {
   gameState = STATE_PLAY;
+  
+  // reset world scrolling and progress
+  worldSpeed = 1.0;
+  progress = 0;
 
   // create the player near the bottom
   player = new Player(width/2, height - 120);
@@ -105,8 +115,19 @@ void updateGame() {
     player.pos.y = cameraThreshold;
   }
   
+  // add scrolling distance to progress (for win condition)
+  progress += cameraShift + worldSpeed;
+
+  if (progress >= WIN_DISTANCE) {
+    gameState = STATE_WIN;
+  }
+  
   // update all platforms, and check landing
   for (Platform p : platforms) {
+    // natural falling speed of the world
+    p.y += worldSpeed;
+
+    
     // move platforms down when the camera shifts
     p.y += cameraShift;
     

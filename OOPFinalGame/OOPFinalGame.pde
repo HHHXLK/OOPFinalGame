@@ -1,3 +1,10 @@
+import processing.sound.*;
+
+SoundFile jumpSound;
+SoundFile winSound;
+SoundFile loseSound;
+
+
 // The game uses three basic states.
 // PLAY = normal gameplay
 // WIN = player reached the goal
@@ -55,6 +62,12 @@ void setup() {
   bgGame = loadImage("gamebackground.jpg");
   bgWin  = loadImage("winbackground.jpg");
   bgLose = loadImage("losebackground.jpg");
+  
+  // load sounds
+  jumpSound = new SoundFile(this, "jump.wav");
+  winSound  = new SoundFile(this, "win.wav");
+  loseSound = new SoundFile(this, "lose.wav");
+
 
 
   // make sure they fit the window
@@ -162,6 +175,7 @@ void updateGame() {
 
   if (progress >= WIN_DISTANCE) {
     gameState = STATE_WIN;
+    winSound.play(); //play win sound
   }
   
   // update all platforms, and check landing
@@ -212,7 +226,7 @@ void updateGame() {
 
 
 
-// Draw everything during PLAY
+// Draw everything
 void displayGame() {
   for (Platform p : platforms) {
     p.display();
@@ -356,6 +370,7 @@ class Player {
     pos.y += vel.y;
     // prevent going off-screen (bottom)
     if (pos.y > height + size) {
+      loseSound.play();   // play lose sound
       // if player falls too far = lose
       gameState = STATE_LOSE;
     }
@@ -420,6 +435,7 @@ class Player {
     if (onGround) {
       vel.y = jumpPower;
       onGround = false;   // once we jump, we are not on the ground anymore
+      jumpSound.play();  //play jump sound
     }
   }
 

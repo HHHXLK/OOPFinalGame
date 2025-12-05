@@ -13,6 +13,11 @@ Player player;
 
 // images for different player characters
 PImage[] playerSprites;
+
+PImage bgGame;
+PImage bgWin;
+PImage bgLose;
+
 int currentSpriteIndex = 0;
 
 // each sprite's vertical offset, so feet sit on the platform
@@ -45,6 +50,18 @@ void setup() {
   playerSprites[0] = loadImage("monster_green.png");
   playerSprites[1] = loadImage("monster_yellow.png");
   playerSprites[2] = loadImage("monster_blue.png");
+  
+  // load background images
+  bgGame = loadImage("gamebackground.jpg");
+  bgWin  = loadImage("winbackground.jpg");
+  bgLose = loadImage("losebackground.jpg");
+
+
+  // make sure they fit the window
+  bgGame.resize(width, height);
+  bgWin.resize(width, height);
+  bgLose.resize(width, height);
+
 
   // resize them so they are close to the player size
   for (int i = 0; i < playerSprites.length; i++) {
@@ -98,7 +115,7 @@ void initGame() {
 
 void draw() {
 
-  background(220);
+  image(bgGame, width/2, height/2);
 
   if (gameState == STATE_PLAY) {
     updateGame();
@@ -206,26 +223,66 @@ void displayGame() {
 
 // Simple WIN screen
 void showWinScreen() {
-  background(0, 150, 0);
+  // draw background
+  image(bgWin, width/2, height/2);
+
+  // translucent dark overlay to improve readability
+  noStroke();
+  fill(0, 0, 0, 120);
+  rect(width/2, height/2, width, height);
+
+  // big title with fake outline
+  textSize(46);
+
+  // shadow
+  fill(0, 0, 0, 220);
+  text("WIN!", width/2 + 2, height/2 + 2);
+
+  // main text
   fill(255);
-  textSize(36);
   text("WIN!", width/2, height/2);
 
-  textSize(18);
+  // small restart text with outline
+  textSize(20);
+  
+  fill(0, 0, 0, 220);
+  text("Press SPACE to restart", width/2 + 1, height/2 + 41);
+
+  fill(255);
   text("Press SPACE to restart", width/2, height/2 + 40);
 }
+
 
 
 // Simple LOSE screen
 void showLoseScreen() {
-  background(50);
+  // draw background
+  image(bgLose, width/2, height/2);
+
+  // translucent dark overlay
+  noStroke();
+  fill(0, 0, 0, 120);
+  rect(width/2, height/2, width, height);
+
+  // title with outline
+  textSize(46);
+
+  fill(0, 0, 0, 220);
+  text("You Lose", width/2 + 2, height/2 + 2);
+
   fill(255);
-  textSize(36);
   text("You Lose", width/2, height/2);
 
-  textSize(18);
+  // restart text with outline
+  textSize(20);
+
+  fill(0, 0, 0, 220);
+  text("Press SPACE to restart", width/2 + 1, height/2 + 41);
+
+  fill(255);
   text("Press SPACE to restart", width/2, height/2 + 40);
 }
+
 
 
 // Handle input
@@ -406,7 +463,13 @@ class Platform {
   }
 
   void display() {
-    fill(255, 150, 0);
-    rect(x, y, w, h, 4);
+  fill(80, 160, 255, 170);
+
+  // thick white outline
+  stroke(255);
+  strokeWeight(3);
+
+  // rounded rectangle platform
+  rect(x, y, w, h, 6);
   }
 }

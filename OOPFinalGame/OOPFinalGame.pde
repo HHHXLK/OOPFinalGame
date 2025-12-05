@@ -237,65 +237,123 @@ void displayGame() {
 
 // Simple WIN screen
 void showWinScreen() {
-  // draw background
+
+  // Draw the win background
   image(bgWin, width/2, height/2);
 
-  // translucent dark overlay to improve readability
+  // Add a dark transparent overlay for readability
   noStroke();
   fill(0, 0, 0, 120);
   rect(width/2, height/2, width, height);
 
-  // big title with fake outline
-  textSize(46);
+  // Draw the enlarged player sprite
+  pushMatrix();
 
-  // shadow
-  fill(0, 0, 0, 220);
-  text("WIN!", width/2 + 2, height/2 + 2);
+  // Character position on the win screen
+  float charX = width/2;
+  float charY = height/2 + 60;
+  translate(charX, charY);
 
-  // main text
+  // Scale up
+  float winScale = 1.35;
+  scale(winScale, winScale);
+
+  if (!player.facingRight) {
+    scale(-1, 1);
+  }
+
+  float yOffset = spriteYOffset[currentSpriteIndex];
+
+  // Draw the chosen character sprite
+  image(playerSprites[currentSpriteIndex], 0, -yOffset);
+
+  popMatrix();
+
+
+  // smiling face
+  float faceX = width/2 + 85;
+  float faceY = height/2 - 5;
+
+
+  // face layer
+  stroke(0);
+  strokeWeight(2);
   fill(255);
-  text("WIN!", width/2, height/2);
 
-  // small restart text with outline
-  textSize(20);
-  
-  fill(0, 0, 0, 220);
-  text("Press SPACE to restart", width/2 + 1, height/2 + 41);
+  // Eyes
+  ellipse(faceX - 10, faceY - 8, 12, 12);
+  ellipse(faceX + 10, faceY - 8, 12, 12);
 
-  fill(255);
-  text("Press SPACE to restart", width/2, height/2 + 40);
+  // Mouth (smile)
+  noFill();
+  arc(faceX, faceY + 10, 32, 20, 0, PI);
 }
+
+
 
 
 
 // Simple LOSE screen
 void showLoseScreen() {
-  // draw background
+
+  // Draw the lose background
   image(bgLose, width/2, height/2);
 
-  // translucent dark overlay
+  // Add a dark transparent overlay for readability
   noStroke();
   fill(0, 0, 0, 120);
   rect(width/2, height/2, width, height);
 
-  // title with outline
-  textSize(46);
 
-  fill(0, 0, 0, 220);
-  text("You Lose", width/2 + 2, height/2 + 2);
+  // Draw the enlarged and tilted player sprite
+  pushMatrix();
 
+  // Position for lose screen
+  float charX = width/2;
+  float charY = height/2 + 60;
+  translate(charX, charY);
+
+  // Tilt the character to look like it fell
+  rotate(radians(-20));
+
+  // Scale up
+  float loseScale = 1.35;
+  scale(loseScale, loseScale);
+
+  // Keep direction
+  if (!player.facingRight) {
+    scale(-1, 1);
+  }
+
+  // Character offset
+  float yOffset = spriteYOffset[currentSpriteIndex];
+
+  // Draw sprite
+  image(playerSprites[currentSpriteIndex], 0, -yOffset);
+
+  popMatrix();
+
+  // sad face
+
+  float faceX = width/2 + 85;
+  float faceY = height/2 - 5;
+
+
+  // face layer
+  stroke(0);
+  strokeWeight(2);
   fill(255);
-  text("You Lose", width/2, height/2);
 
-  // restart text with outline
-  textSize(20);
+  // Eyes
+  ellipse(faceX - 10, faceY - 8, 12, 12);
+  ellipse(faceX + 10, faceY - 8, 12, 12);
 
-  fill(0, 0, 0, 220);
-  text("Press SPACE to restart", width/2 + 1, height/2 + 41);
-
-  fill(255);
-  text("Press SPACE to restart", width/2, height/2 + 40);
+  // Sad mouth
+  noFill();
+  arc(faceX, faceY + 18, 32, 20, PI, TWO_PI);
 }
+
+
 
 
 
